@@ -27,6 +27,6 @@ El proyecto utiliza la estructura estándar de [Ren'Py](https://www.renpy.org/),
 
 ## Capturas
 
-![Gameplay](https://user-images.githubusercontent.com/85099589/188750931-b25d01f1-b782-4c70-9a4a-9cd76d1e853d.png)
+![Gameplay](https://user-images.githubusercontent.com/85099589/188750931-b25d01f1-b782-4c79-b1ca-9547d74ea170.png)
 
 ![Conversación](https://user-images.githubusercontent.com/85099589/188751031-6a881717-a343-4c70-9a4a-9cd76d1e853d.png)
