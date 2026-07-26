@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "agenticLemonFormat": 1,
+  "generatorVersion": "0.1.1",
+  "profile": "thin",
+  "packs": [
+    "development",
+    "documentation"
+  ],
+  "files": {
+    "AGENTS.md": {
+      "sha256": "aef8c6deb6918a302d3945e962f260fbd5ad34fb42d110059bfbe0ee448902f1"
+    },
+    "agentic/decisions.md": {
+      "sha256": "2a39ddb155ac0e1fabc02c29f0abece2a8376d15b8ad0d09c7c96b92aa95ddc5"
+    },
+    "agentic/index.md": {
+      "sha256": "1c02c1ddb60384cbdc13807caf010bcbe9dab2aa9e69ef35123fb4ee95748c8d"
+    },
+    "agentic/playbooks/debugging.md": {
+      "sha256": "dfe0caedc218a41539aaf5b764348871291ead384947a61e601db02da1503cb3"
+    },
+    "agentic/playbooks/documentation.md": {
+      "sha256": "84c611081382e205610d387553a7f9e849752ad353f1e9ceebc0a72ed5188bbe"
+    },
+    "agentic/playbooks/software-development.md": {
+      "sha256": "233af520e9142c2852712e23bb0bf992c36f81f7a79d11ae6bbae33a7b342d7d"
+    },
+    "agentic/project.md": {
+      "sha256": "bcb7c5b43f1e9fd09c857387db0457648cc4ba5b121860628035bef3e30e9011"
+    }
+  }
+}

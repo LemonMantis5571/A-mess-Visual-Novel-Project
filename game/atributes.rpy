@@ -15,6 +15,7 @@ default route_nuria_stage = 0
 default route_tamy_stage = 0
 default tamy_unlocked = False
 default ending_seen = False
+default hub_intro_seen = False
 
 default music_room_selected = "nuria_animal"
 default track_unlocks = {
@@ -25,16 +26,16 @@ default track_unlocks = {
 }
 default track_results = {}
 
-image bg class0 = "images/bg blank.webp"
-image bg guide = "images/bg blank.webp"
-image bg class1_frutiger = "images/bg blank.webp"
-image bg class1_empty = "images/bg blank.webp"
-image bg class1 = "images/bg blank.webp"
-image bg class = "images/bg blank.webp"
-image bg_nuria_frutiger = "images/bg blank.webp"
-image bg afterdark = "images/bg blank.webp"
-image bg homemage = "images/bg blank.webp"
-image bg main_menu = "images/chapter1/bg main_menu.jpg"
+image bg class0 = "images/chapter1/bg_hallway_frutiger_aero.png"
+image bg guide = "images/chapter1/bg_hallway_frutiger_aero.png"
+image bg class1_frutiger = "images/chapter1/bg_classroom_frutiger_aero.png"
+image bg class1_empty = "images/chapter1/bg_classroom_frutiger_aero.png"
+image bg class1 = "images/chapter1/bg_classroom_frutiger_aero.png"
+image bg class = "images/chapter1/bg_classroom_frutiger_aero.png"
+image bg_nuria_frutiger = "images/chapter1/bg_music_room_frutiger_aero.png"
+image bg afterdark = "images/chapter1/bg_afterdark_frutiger_aero.png"
+image bg homemage = "images/chapter1/bg_homemage_frutiger_aero.png"
+image bg main_menu = "images/chapter1/bg_main_menu_frutiger_aero.png"
 
 init python:
     config.font_replacement_map["DejaVuSans.ttf", False, True] = ("fonts/Lato-Bold.ttf", False, False)

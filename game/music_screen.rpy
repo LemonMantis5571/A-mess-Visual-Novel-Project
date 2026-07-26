@@ -1,5 +1,5 @@
 # ──────────────────────────────────────
-#  Music Room – consistent warm palette
+#  Music Room - consistent Frutiger Aero palette
 # ──────────────────────────────────────
 
 transform mr_bg_drift:
@@ -41,9 +41,9 @@ screen music_room(in_game=False):
     # animated background
     add Transform(song["background"], fit="contain", xysize=(1920, 1080)) at mr_bg_drift
 
-    # dark overlay
+    # translucent aqua overlay
     frame:
-        background "#1a0a1add"
+        background "#064E6D66"
         xfill True
         yfill True
 
@@ -55,15 +55,15 @@ screen music_room(in_game=False):
         # ── left panel: track list ──
         frame:
             at mr_panel_fade
-            background "#2a1028ee"
+            background "#D8FFF4F2"
             xsize 420
             ysize 820
             padding (24, 24)
 
             vbox:
                 spacing 14
-                text "Music Room" size 36 color "#ffffff" bold True
-                text "Practice unlocked charts and preview character themes." size 18 color "#ffffff"
+                text "Music Room" size 36 color "#08A9C0" bold True
+                text "Practice unlocked charts and preview character themes." size 18 color "#064A67"
 
                 null height 8
 
@@ -80,10 +80,10 @@ screen music_room(in_game=False):
                             button:
                                 xfill True
                                 if is_selected:
-                                    background "#EC8FD044"
+                                    background "#0AA9C055"
                                 else:
-                                    background "#ffffff0a"
-                                hover_background "#EC8FD033"
+                                    background "#FFFFFF80"
+                                hover_background "#9EFFF0B8"
                                 padding (14, 10)
                                 action [
                                     SetVariable("music_room_selected", song_id),
@@ -93,28 +93,28 @@ screen music_room(in_game=False):
                                 hbox:
                                     spacing 10
                                     yalign 0.5
-                                    text "[row_song['title']]" size 22 color "#ffffff"
-                                    text "[best_grade(song_id)]" size 20 color "#ffffff" bold True
+                                    text "[row_song['title']]" size 22 color "#064A67"
+                                    text "[best_grade(song_id)]" size 20 color "#007D98" bold True
 
                         null height 6
                         for song_id in locked_song_ids():
                             $ row_song = RHYTHM_SONGS[song_id]
                             button:
                                 xfill True
-                                background "#ffffff06"
+                                background "#FFFFFF66"
                                 padding (14, 10)
                                 action SetVariable("music_room_selected", song_id)
 
                                 hbox:
                                     spacing 10
                                     yalign 0.5
-                                    text "[row_song['title']]" size 22 color "#ffffff"
-                                    text "LOCKED" size 18 color "#ffffff"
+                                    text "[row_song['title']]" size 22 color "#397A8B"
+                                    text "LOCKED" size 18 color "#397A8B"
 
         # ── right panel: track details ──
         frame:
             at mr_panel_fade
-            background "#2e1630ee"
+            background "#F3FFFCF2"
             xsize 980
             ysize 820
             padding (28, 28)
@@ -124,7 +124,7 @@ screen music_room(in_game=False):
 
                 # Preserve the background aspect ratio in the header preview.
                 frame:
-                    background "#120914"
+                    background "#C8F5F4"
                     xsize 924
                     ysize 240
                     xalign 0.5
@@ -139,41 +139,42 @@ screen music_room(in_game=False):
                     vbox:
                         spacing 8
                         xsize 580
-                        text "[song['title']]" size 40 bold True color "#ffffff"
-                        text "[song['character']]  |  [song['artist']]" size 22 color "#ffffff"
+                        text "[song['title']]" size 40 bold True color "#064A67"
+                        text "[song['character']]  |  [song['artist']]" size 22 color "#397A8B"
 
                         hbox:
                             spacing 16
-                            text "Difficulty [song['difficulty']]" size 22 color "#ffffff"
-                            text "Grade [result.get('grade', '-')]" size 22 color "#ffffff" bold True
+                            text "Difficulty [song['difficulty']]" size 22 color "#397A8B"
+                            text "Grade [result.get('grade', '-')]" size 22 color "#007D98" bold True
 
                         null height 4
-                        text "[song['description']]" size 20 color "#ffffff"
-                        text "[unlock_text(song['id'])]" size 18 color "#ffffff"
+                        text "[song['description']]" size 20 color "#064A67"
+                        text "[unlock_text(song['id'])]" size 18 color "#397A8B"
 
                     # preview stats
                     frame:
-                        background "#1a0a1aee"
+                        background "#D8FFF4EE"
                         xsize 300
                         ysize 200
                         padding (18, 16)
 
                         vbox:
                             spacing 8
-                            text "Preview" size 26 bold True color "#ffffff"
-                            text "[music_position_text()] / [format_time(song['length'])]" at mr_timer_pulse size 22 color "#ffffff"
-                            text "Best score [result.get('score', 0)]" size 20 color "#ffffff"
-                            text "Accuracy [result.get('accuracy_text', '--')]" size 20 color "#ffffff"
+                            text "Preview" size 26 bold True color "#08A9C0"
+                            text "[music_position_text()] / [format_time(song['length'])]" at mr_timer_pulse size 22 color "#064A67"
+                            text "Best score [result.get('score', 0)]" size 20 color "#064A67"
+                            text "Best combo [result.get('max_combo', 0)]" size 20 color "#007D98"
+                            text "Accuracy [result.get('accuracy_text', '--')]" size 20 color "#064A67"
 
                 # controls bar
                 frame:
-                    background "#3a1a38ee"
+                    background "#D8FFF4EE"
                     xfill True
                     padding (20, 18)
 
                     vbox:
                         spacing 12
-                        text "Volume" size 22 color "#ffffff"
+                        text "Volume" size 22 color "#064A67"
                         bar value Preference("music_room_mixer volume") xmaximum 600
 
                         hbox:
@@ -182,26 +183,26 @@ screen music_room(in_game=False):
                             textbutton "Preview":
                                 sensitive unlocked
                                 text_size 22
-                                text_color "#ffffff"
-                                text_hover_color "#ffffff"
+                                text_color "#064A67"
+                                text_hover_color "#007D98"
                                 action Function(preview_music_song, music_room_selected)
 
                             textbutton "Stop":
                                 text_size 22
-                                text_color "#ffffff"
-                                text_hover_color "#ffffff"
+                                text_color "#064A67"
+                                text_hover_color "#007D98"
                                 action Function(stop_preview_music)
 
                             if in_game:
                                 textbutton "Select Chart":
                                     sensitive unlocked
                                     text_size 22
-                                    text_color "#ffffff"
-                                    text_hover_color "#ffffff"
+                                    text_color "#064A67"
+                                    text_hover_color "#007D98"
                                     action Return(music_room_selected)
 
                             textbutton "Back":
                                 text_size 22
-                                text_color "#ffffff"
-                                text_hover_color "#ffffff"
+                                text_color "#064A67"
+                                text_hover_color "#007D98"
                                 action Return("__back__" if in_game else None)

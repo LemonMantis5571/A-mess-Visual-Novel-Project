@@ -73,7 +73,7 @@ style vslider:
 
 style frame:
     padding gui.frame_borders.padding
-    background Frame("gui/frame.png", gui.frame_borders, tile=gui.frame_tile)
+    background Solid("#F3FFFCDE")
 
 
 
@@ -231,10 +231,10 @@ style choice_vbox:
 style choice_button is default:
     properties gui.button_properties("choice_button")
     xalign 0.5
-    background Solid("#1a0a1add")
-    hover_background Solid("#EC8FD044")
-    insensitive_background Solid("#1a0a1a88")
-    padding (36, 8)
+    background Solid("#D8FFF4E8")
+    hover_background Solid("#9EFFF0F0")
+    insensitive_background Solid("#B8D7D788")
+    padding (36, 12)
 
 style choice_button_text is default:
     properties gui.button_text_properties("choice_button")
@@ -357,8 +357,32 @@ screen navigation():
 
 style navigation_button is gui_button
 style navigation_button_text is gui_button_text
-style mainmenu_button_text is navigation_button_text:
-    xalign 0.5
+style mainmenu_button is navigation_button
+style mainmenu_button_text is navigation_button_text
+
+style navigation_button:
+    background Solid("#E8FFFCFF")
+    hover_background Solid("#F3D56BFF")
+    selected_background Solid("#9EFFF0FF")
+    insensitive_background Solid("#B8D7D7FF")
+    xsize 360
+    padding (22, 14)
+
+style navigation_button_text:
+    color "#064A67"
+    hover_color "#006F89"
+    selected_color "#006F89"
+    insensitive_color "#5A8190"
+    xalign 0.0
+
+style mainmenu_button:
+    xsize 580
+    padding (24, 14)
+
+style mainmenu_button_text:
+    xalign 0.0
+    text_align 0.0
+    size 34
 
 
 ## Main Menu screen ############################################################
@@ -374,53 +398,66 @@ screen main_menu():
 
     add gui.main_menu_background
 
-    ## This empty frame darkens the main menu.
+    ## Keep the title and navigation inside the same high-contrast panel. This
+    ## prevents the button backgrounds from straddling the image/panel boundary.
     frame:
         style "main_menu_frame"
 
-    ## The use statement includes another screen inside this one. The actual
-    ## contents of the main menu are in the navigation screen.
-    use navigation
-
-    if gui.show_name:
-
         vbox:
-            style "main_menu_vbox"
+            style "main_menu_content"
 
-            text "[config.name!t]":
-                style "main_menu_title"
+            if gui.show_name:
+                text "[config.name!t]":
+                    style "main_menu_title"
 
-            text "[config.version]":
-                style "main_menu_version"
+                text "Chapter 1  |  Frutiger Aero":
+                    style "main_menu_version"
 
+                text "Version [config.version]":
+                    style "main_menu_version"
+
+            ## The use statement includes the navigation screen inside the
+            ## panel, so every button shares the same readable backdrop.
+            use navigation
 
 style main_menu_frame is empty
+style main_menu_content is vbox
 style main_menu_vbox is vbox
 style main_menu_text is gui_text
 style main_menu_title is main_menu_text
 style main_menu_version is main_menu_text
 
 style main_menu_frame:
-    xsize 420
+    xalign 1.0
+    xsize 700
     yfill True
+    background Solid("#053D56F2")
+    padding (44, 72)
 
-    #background "gui/overlay/main_menu.png"
+style main_menu_content:
+    xalign 0.5
+    yalign 0.5
+    spacing 26
 
 style main_menu_vbox:
-    xalign 1.0
-    xoffset -30
-    xmaximum 1200
-    yalign 1.0
-    yoffset -30
+    xalign 0.5
+    xmaximum 580
+    yalign 0.5
 
 style main_menu_text:
     properties gui.text_properties("main_menu", accent=True)
 
 style main_menu_title:
     properties gui.text_properties("title")
+    color "#F3D56B"
+    xalign 0.5
+    text_align 0.5
 
 style main_menu_version:
     properties gui.text_properties("version")
+    color "#C8FFF3"
+    xalign 0.5
+    text_align 0.5
 
 
 ## Game Menu screen ############################################################
@@ -515,17 +552,21 @@ style return_button_text is navigation_button_text
 style game_menu_outer_frame:
     bottom_padding 45
     top_padding 180
-
-    background "gui/overlay/game_menu.png"
+    xfill True
+    background Solid("#053D56F2")
 
 style game_menu_navigation_frame:
     xsize 420
     yfill True
+    background Solid("#07506DDD")
+    padding (20, 24)
 
 style game_menu_content_frame:
     left_margin 60
     right_margin 30
     top_margin 15
+    background Solid("#E8FFFCEB")
+    padding (24, 20)
 
 style game_menu_viewport:
     xsize 1380
@@ -542,7 +583,7 @@ style game_menu_label:
 
 style game_menu_label_text:
     size gui.title_text_size
-    color gui.accent_color
+    color "#007D98"
     yalign 0.5
 
 style return_button:
@@ -905,9 +946,14 @@ screen history():
 
         style_prefix "history"
 
+        if _history_list:
+            text _("Dialogue log") style "history_intro"
+            text _("Newest entries appear at the bottom.") style "history_hint"
+
         for h in _history_list:
 
             window:
+                style "history_window"
 
                 ## This lays things out properly if history_height is None.
                 has fixed:
@@ -918,11 +964,7 @@ screen history():
                     label h.who:
                         style "history_name"
                         substitute False
-
-                        ## Take the color of the who text from the Character, if
-                        ## set.
-                        if "color" in h.who_args:
-                            text_color h.who_args["color"]
+                        text_color history_name_color(h.who)
 
                 $ what = renpy.filter_text_tags(h.what, allow=gui.history_allow_tags)
                 text what:
@@ -951,6 +993,19 @@ style history_label_text is gui_label_text
 style history_window:
     xfill True
     ysize gui.history_height
+    background Solid("#F3FFFCF5")
+    padding (0, 14)
+
+style history_intro:
+    color "#08A9C0"
+    size 30
+    bold True
+    xalign 0.0
+
+style history_hint:
+    color "#397A8B"
+    size 17
+    xalign 0.0
 
 style history_name:
     xpos gui.history_name_xpos
@@ -970,12 +1025,14 @@ style history_text:
     min_width gui.history_text_width
     text_align gui.history_text_xalign
     layout ("subtitle" if gui.history_text_xalign else "tex")
+    color "#064A67"
 
 style history_label:
     xfill True
 
 style history_label_text:
     xalign 0.5
+    color "#064A67"
 
 
 ## Help screen #################################################################
@@ -1162,7 +1219,7 @@ screen confirm(message, yes_action, no_action):
 
     style_prefix "confirm"
 
-    add "gui/overlay/confirm.png"
+    add Solid("#064E6D55")
 
     frame:
 
@@ -1193,28 +1250,28 @@ style confirm_button is gui_medium_button
 style confirm_button_text is gui_medium_button_text
 
 style confirm_frame:
-    background Solid("#2a1028e6")
+    background Solid("#F3FFFCF2")
     padding (60, 60)
     xalign .5
     yalign .5
     xsize 700
 
 style confirm_prompt_text:
-    color "#ffffff"
+    color "#064A67"
     text_align 0.5
     layout "subtitle"
     size 34
 
 style confirm_button:
     properties gui.button_properties("confirm_button")
-    background Solid("#1a0a1a")
-    hover_background Solid("#EC8FD0")
+    background Solid("#D8FFF4")
+    hover_background Solid("#08A9C0")
     padding (20, 10)
 
 style confirm_button_text:
     properties gui.button_text_properties("confirm_button")
-    hover_color "#ffffff"
-    color "#d4a0c8"
+    hover_color "#FFFFFF"
+    color "#064A67"
 
 
 ## Skip indicator screen #######################################################

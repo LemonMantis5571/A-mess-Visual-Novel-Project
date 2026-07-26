@@ -159,6 +159,10 @@ init python:
                     "accuracy": 0.0,
                     "accuracy_text": "--",
                     "cleared": False,
+                    "max_combo": 0,
+                    "perfect": 0,
+                    "good": 0,
+                    "miss": 0,
                 }
 
     def unlock_track(song_id):
@@ -242,8 +246,14 @@ init python:
         sync_music_progress()
         result = rhythm_state.build_result()
         current = store.track_results.get(song_id, {})
+        best = dict(current)
         if result["score"] >= current.get("score", 0):
-            store.track_results[song_id] = result
+            best.update(result)
+        best["max_combo"] = max(
+            result.get("max_combo", 0),
+            current.get("max_combo", 0),
+        )
+        store.track_results[song_id] = best
 
     def lane_key_text(lane):
         return ["D", "F", "J", "K"][lane]
@@ -251,10 +261,10 @@ init python:
     # ---------- color helpers ----------
     def judgment_color(j):
         if j == "PERFECT":
-            return "#6dffa0"
+            return "#65E7B4"
         if j == "GOOD":
-            return "#ffe66d"
-        return "#ff5c5c"
+            return "#F3D56B"
+        return "#FF7A7A"
 
     def lane_glow_color(lane):
         base = ["#e25f5f", "#e2a65f", "#4ca7d9", "#8c6fe8"]
@@ -262,24 +272,40 @@ init python:
 
     def grade_color(grade):
         palette = {
-            "S": "#ffe66d",
-            "A": "#6dffa0",
-            "B": "#8cc8ff",
-            "C": "#f3c87c",
-            "D": "#ff7a7a",
-            "-": "#f5f7fb",
+            "S": "#F3D56B",
+            "A": "#65E7B4",
+            "B": "#9ED7FF",
+            "C": "#F3C87C",
+            "D": "#FF7A7A",
+            "-": "#F3FFFC",
         }
-        return palette.get(grade, "#f5f7fb")
+        return palette.get(grade, "#F3FFFC")
 
     def timing_color(offset):
         if offset is None:
-            return "#f5f7fb"
+            return "#F3FFFC"
         delta = abs(offset)
         if delta <= 0.05:
-            return "#6dffa0"
+            return "#65E7B4"
         if delta <= 0.12:
-            return "#ffe66d"
-        return "#ff7a7a"
+            return "#F3D56B"
+        return "#FF7A7A"
+
+    def history_name_color(who):
+        palette = {
+            "Meifeng": "#8A5A00",
+            "Blezz": "#9B3F72",
+            "Miss Isela": "#365D7A",
+            "Grettell": "#8F3D76",
+            "Nuria": "#007A67",
+            "Tamy": "#2868A7",
+            "Rachel": "#984747",
+            "Yves": "#78457F",
+            "Talya": "#8D3A79",
+            "Ozuna": "#8F3D76",
+            "Juan Caldera": "#8A5A00",
+        }
+        return palette.get(who, "#064A67")
 
 
     class RhythmGameState(object):
@@ -353,6 +379,7 @@ init python:
             self.result_snapshot = None
             self.lane_flash_times = [0.0, 0.0, 0.0, 0.0]
             self.sparks = []
+            renpy.music.stop(channel="music", fadeout=0.2)
             renpy.music.stop(channel="preview")
             renpy.music.play(self.song["audio"], channel="rhythm", fadein=0.1)
 
@@ -386,8 +413,7 @@ init python:
                 self.judgment_time = _pytime.time()
                 hit_y = self.hit_line_y - (delta * self.note_speed)
                 self.sparks.append({"lane": note["lane"], "x": self.lane_x(note["lane"]) + self.lane_width // 2, "y": hit_y + self.note_height // 2, "time": self.judgment_time, "type": "PERFECT"})
-                if self.combo >= 5:
-                    self.combo_pop_time = self.judgment_time
+                self.combo_pop_time = self.judgment_time
                 return
 
             if abs_delta <= self.good_window:
@@ -399,8 +425,7 @@ init python:
                 self.judgment_time = _pytime.time()
                 hit_y = self.hit_line_y - (delta * self.note_speed)
                 self.sparks.append({"lane": note["lane"], "x": self.lane_x(note["lane"]) + self.lane_width // 2, "y": hit_y + self.note_height // 2, "time": self.judgment_time, "type": "GOOD"})
-                if self.combo >= 5:
-                    self.combo_pop_time = self.judgment_time
+                self.combo_pop_time = self.judgment_time
                 return
 
             self.register_miss(note, lane=note["lane"])
@@ -463,7 +488,7 @@ init python:
             return (_pytime.time() - self.judgment_time) < 0.55
 
         def combo_visible(self):
-            return self.combo >= 5 and (_pytime.time() - self.combo_pop_time) < 0.45
+            return self.combo > 0 and (_pytime.time() - self.combo_pop_time) < 0.70
 
         def progress(self):
             if not self.song:
@@ -604,13 +629,22 @@ transform combo_wobble:
 
 transform combo_burst:
     anchor (0.5, 0.5)
-    zoom 1.35
+    zoom 1.45
     alpha 0.0
     on show:
         alpha 0.0
-        easein 0.08 alpha 1.0 zoom 1.0
-        pause 0.1
-        ease 0.22 alpha 0.0 yoffset -24
+        easein 0.10 alpha 1.0 zoom 1.0
+        pause 0.22
+        ease 0.35 alpha 0.0 yoffset -30
+
+transform combo_badge_pulse:
+    subpixel True
+    zoom 1.0
+    alpha 0.94
+    easein 0.14 zoom 1.04 alpha 1.0
+    easeout 0.18 zoom 1.0 alpha 0.94
+    pause 0.30
+    repeat
 
 transform spark_burst:
     anchor (0.5, 0.5)
@@ -648,7 +682,7 @@ screen rhythm_game(g=rhythm_state):
     add Transform(g.song["background"], fit="contain", xysize=(1920, 1080), xalign=0.5, yalign=0.5)
 
     frame:
-        background "#05060fcc"
+        background "#042F45CC"
         xfill True
         yfill True
 
@@ -659,16 +693,16 @@ screen rhythm_game(g=rhythm_state):
         ypos 0
         xsize 1920
         ysize 5
-        background "#2a1028"
+        background "#07506D"
     frame:
         xpos 0
         ypos 0
         xsize max(1, prog_px)
         ysize 5
-        background "#EC8FD0"
+        background "#F3D56B"
 
     frame:
-        background "#120914dd"
+        background "#053D56F2"
         xalign 0.5
         ypos 18
         xsize 500
@@ -682,18 +716,18 @@ screen rhythm_game(g=rhythm_state):
 
             vbox:
                 spacing 2
-                text "Grade" size 16 color "#d4a0c8" xalign 0.5
+                text "Grade" size 16 color "#C8FFF3" xalign 0.5
                 text "[g.grade()]" size 28 bold True color grade_color(g.grade()) xalign 0.5
 
             vbox:
                 spacing 2
-                text "Time" size 16 color "#d4a0c8" xalign 0.5
-                text "[format_time(g.current_time())] / [format_time(g.song['length'])]" size 24 color "#ffffff" xalign 0.5
+                text "Time" size 16 color "#C8FFF3" xalign 0.5
+                text "[format_time(g.current_time())] / [format_time(g.song['length'])]" size 24 color "#F3FFFC" xalign 0.5
 
             vbox:
                 spacing 2
-                text "Notes Left" size 16 color "#d4a0c8" xalign 0.5
-                text "[g.remaining_notes()]" size 24 bold True color "#ffffff" xalign 0.5
+                text "Notes Left" size 16 color "#C8FFF3" xalign 0.5
+                text "[g.remaining_notes()]" size 24 bold True color "#F3FFFC" xalign 0.5
 
     # --- lane columns ---
     for lane in range(g.lane_count):
@@ -703,7 +737,7 @@ screen rhythm_game(g=rhythm_state):
             ypos g.lane_top
             xsize g.lane_width
             ysize g.lane_height
-            background "#1a0a1abb"
+            background "#071C2CE6"
 
         # lane flash overlay (on key press)
         if g.flash_active(lane):
@@ -799,19 +833,19 @@ screen rhythm_game(g=rhythm_state):
                 outlines [(2, "#000000aa", 0, 0)]
 
     if g.combo_visible():
-        text "[g.combo] combo":
+        text "[g.combo] COMBO":
             at combo_burst
             xalign 0.5
-            ypos 510
-            size 34
+            ypos 535
+            size 42
             bold True
-            color "#ffffff"
-            outlines [(2, "#000000aa", 0, 0)]
+            color "#F3D56B"
+            outlines [(3, "#053D56EE", 0, 0)]
 
     # --- HUD left panel ---
     frame:
         at hud_slide_left
-        background "#2a1028e8"
+        background "#053D56F2"
         xpos 40
         ypos 40
         xsize 380
@@ -820,20 +854,20 @@ screen rhythm_game(g=rhythm_state):
 
         vbox:
             spacing 8
-            text "[g.song['title']]" size 32 bold True color "#ffffff"
-            text "[g.song['character']]  |  [g.song['difficulty']]" size 18 color "#d4a0c8"
+            text "[g.song['title']]" size 32 bold True color "#F3FFFC"
+            text "[g.song['character']]  |  [g.song['difficulty']]" size 18 color "#C8FFF3"
             null height 4
 
             hbox:
                 spacing 20
                 vbox:
                     spacing 4
-                    text "Score" size 16 color "#d4a0c8"
-                    text "[g.score]" size 28 bold True color "#EC8FD0"
+                    text "Score" size 16 color "#C8FFF3"
+                    text "[g.score]" size 28 bold True color "#F3D56B"
                 vbox:
                     spacing 4
-                    text "Accuracy" size 16 color "#d4a0c8"
-                    text "[g.accuracy_text()]" size 28 bold True color "#EC8FD0"
+                    text "Accuracy" size 16 color "#C8FFF3"
+                    text "[g.accuracy_text()]" size 28 bold True color "#F3D56B"
 
             null height 6
             text "[g.timing_text()]" size 18 color timing_color(g.last_offset)
@@ -841,49 +875,62 @@ screen rhythm_game(g=rhythm_state):
     # --- HUD right panel ---
     frame:
         at hud_slide_right
-        background "#2a1028e8"
+        background "#053D56F2"
         xpos 1490
         ypos 40
         xsize 390
-        ysize 240
+        ysize 280
         padding (24, 20)
 
         vbox:
-            spacing 6
+            spacing 10
 
             hbox:
-                spacing 18
-                vbox:
-                    spacing 2
-                    text "Combo" size 16 color "#d4a0c8"
-                    if g.combo >= 10:
-                        text "[g.combo]" at combo_wobble size 36 bold True color "#ffe66d"
+                spacing 16
+
+                frame:
+                    if g.combo > 0:
+                        background "#0AA9C0CC"
+                        at combo_badge_pulse
                     else:
-                        text "[g.combo]" size 36 bold True color "#f5f7fb"
+                        background "#07506DDD"
+                    xsize 170
+                    ysize 124
+                    padding (12, 10)
+
+                    vbox:
+                        xalign 0.5
+                        yalign 0.5
+                        spacing 0
+                        text "COMBO" size 18 bold True color "#C8FFF3" xalign 0.5
+                        text "[g.combo]" size 58 bold True color "#F3D56B" xalign 0.5
+                        text "CURRENT" size 13 color "#E8FFFC" xalign 0.5
+
                 vbox:
-                    spacing 2
-                    text "Max" size 16 color "#d4a0c8"
-                    text "[g.max_combo]" size 36 bold True color "#f5f7fb"
+                    spacing 3
+                    yalign 0.5
+                    text "MAX" size 16 bold True color "#C8FFF3"
+                    text "[g.max_combo]" size 42 bold True color "#F3FFFC"
 
             null height 4
 
             hbox:
                 spacing 16
-                text "P [g.perfect]" size 18 color "#6dffa0"
-                text "G [g.good]" size 18 color "#ffe66d"
-                text "M [g.miss]" size 18 color "#ff5c5c"
+                text "P [g.perfect]" size 18 color "#65E7B4"
+                text "G [g.good]" size 18 color "#F3D56B"
+                text "M [g.miss]" size 18 color "#FF7A7A"
 
             null height 6
 
             hbox:
                 spacing 8
-                text "Keys: D  F  J  K" size 16 color "#9a8094"
-                textbutton "Quit" text_size 16 text_color "#ffffff" text_hover_color "#ffffff":
+                text "Keys: D  F  J  K" size 16 color "#C8FFF3"
+                textbutton "Quit" text_size 16 text_color "#F3D56B" text_hover_color "#FFFFFF":
                     action [Function(g.finish), Return(g.build_result())]
 
     # --- lane hit buttons ---
     for lane in range(g.lane_count):
-        $ lane_button_bg = (g.lane_colors[lane] + "55") if g.flash_active(lane) else "#2a1028"
+        $ lane_button_bg = (g.lane_colors[lane] + "55") if g.flash_active(lane) else "#07506D"
         button:
             xpos g.lane_x(lane)
             ypos 855
@@ -902,12 +949,12 @@ screen rhythm_game(g=rhythm_state):
                     xalign 0.5
                     size 28
                     bold True
-                    color "#f5f7fb"
+                    color "#F3FFFC"
 
                 text "Lane [lane + 1]":
                     xalign 0.5
                     size 14
-                    color "#ffffffcc"
+                    color "#C8FFF3"
 
     # --- keyboard bindings ---
     key "d" action Function(g.hit_lane, 0)
@@ -923,13 +970,13 @@ screen rhythm_results(song, result):
     add Transform(song["background"], fit="contain", xysize=(1920, 1080), xalign=0.5, yalign=0.5)
 
     frame:
-        background "#04050ddd"
+        background "#042F45CC"
         xfill True
         yfill True
 
     frame:
         at results_pop
-        background "#1a0a1af2"
+        background "#053D56F5"
         xalign 0.5
         yalign 0.5
         xsize 980
@@ -945,12 +992,12 @@ screen rhythm_results(song, result):
                 vbox:
                     spacing 4
                     xsize 620
-                    text "[song['title']]" size 38 bold True color "#ffffff"
-                    text "[song['character']]  |  [song['artist']]" size 22 color "#d4a0c8"
-                    text ("Chart cleared." if result["cleared"] else "Keep practicing and try again.") size 20 color "#ffffff"
+                    text "[song['title']]" size 38 bold True color "#F3FFFC"
+                    text "[song['character']]  |  [song['artist']]" size 22 color "#C8FFF3"
+                    text ("Chart cleared - the route can continue." if result["cleared"] else "Chart not cleared - practice and try again.") size 20 color "#F3FFFC"
 
                 frame:
-                    background "#120914"
+                    background "#07506D"
                     xsize 220
                     ysize 160
                     xalign 1.0
@@ -967,32 +1014,32 @@ screen rhythm_results(song, result):
                 spacing 20
 
                 frame:
-                    background "#2a1028"
+                    background "#07506D"
                     xsize 430
                     ysize 220
                     padding (22, 18)
 
                     vbox:
                         spacing 10
-                        text "Performance" size 26 bold True color "#ffffff"
-                        text "Score  [result['score']]" size 22 color "#ffffff"
-                        text "Accuracy  [result['accuracy_text']]" size 22 color "#ffffff"
-                        text "Max combo  [result['max_combo']]" size 22 color "#ffffff"
+                        text "Performance" size 26 bold True color "#F3FFFC"
+                        text "Score  [result['score']]" size 22 color "#F3FFFC"
+                        text "Accuracy  [result['accuracy_text']]" size 22 color "#F3FFFC"
+                        text "Max combo  [result['max_combo']]" size 22 color "#F3D56B"
 
                 frame:
-                    background "#2a1028"
+                    background "#07506D"
                     xsize 430
                     ysize 220
                     padding (22, 18)
 
                     vbox:
                         spacing 10
-                        text "Hit Breakdown" size 26 bold True color "#ffffff"
-                        text "Perfect  [result['perfect']]" size 22 color "#6dffa0"
-                        text "Good  [result['good']]" size 22 color "#ffe66d"
-                        text "Miss  [result['miss']]" size 22 color "#ff7a7a"
+                        text "Hit Breakdown" size 26 bold True color "#F3FFFC"
+                        text "Perfect  [result['perfect']]" size 22 color "#65E7B4"
+                        text "Good  [result['good']]" size 22 color "#F3D56B"
+                        text "Miss  [result['miss']]" size 22 color "#FF7A7A"
 
-            text "Retry to refine your score, or continue back to the story." size 20 color "#ffffff"
+            text "Retry to refine your score, or continue back to the story." size 20 color "#C8FFF3"
 
             hbox:
                 spacing 18
@@ -1000,14 +1047,20 @@ screen rhythm_results(song, result):
 
                 textbutton "Retry":
                     text_size 24
-                    text_color "#ffffff"
-                    text_hover_color "#ffffff"
+                    background "#D8FFF4"
+                    hover_background "#F3D56B"
+                    text_color "#064A67"
+                    text_hover_color "#064A67"
+                    padding (18, 10)
                     action Return("retry")
 
                 textbutton "Continue":
                     text_size 24
-                    text_color "#ffffff"
-                    text_hover_color "#ffffff"
+                    background "#D8FFF4"
+                    hover_background "#F3D56B"
+                    text_color "#064A67"
+                    text_hover_color "#064A67"
+                    padding (18, 10)
                     action Return("continue")
 
 

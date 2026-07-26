@@ -23,24 +23,24 @@ init python:
 ## The colors of text in the interface.
 
 ## An accent color used throughout the interface to label and highlight text.
-define gui.accent_color = u'#EC8FD0'
+define gui.accent_color = u'#08A9C0'
 
 ## The color used for a text button when it is neither selected nor hovered.
-define gui.idle_color = u'#FFFFFF'
+define gui.idle_color = u'#064A67'
 
 ## The small color is used for small text, which needs to be brighter/darker to
 ## achieve the same effect.
-define gui.idle_small_color = u'#aaaaaa'
+define gui.idle_small_color = u'#397A8B'
 
 ## The color that is used for buttons and bars that are hovered.
-define gui.hover_color = u'#FFC0CB'
+define gui.hover_color = u'#F3D56B'
 
 ## The color used for a text button when it is selected but not focused. A
 ## button is selected if it is the current screen or preference value.
-define gui.selected_color = u'#ffffff'
+define gui.selected_color = u'#007D98'
 
 ## The color used for a text button when it cannot be selected.
-define gui.insensitive_color = u'#8888887f'
+define gui.insensitive_color = u'#5A81908C'
 
 ## Colors used for the portions of bars that are not filled in. These are not
 ## used directly, but are used when re-generating bar image files.
@@ -49,7 +49,7 @@ define gui.hover_muted_color = u'#005b7a'
 
 ## The colors used for dialogue and menu choice text.
 define gui.text_color = u'#ffffff'
-define gui.interface_text_color = u'#ffffff'
+define gui.interface_text_color = u'#064A67'
 
 
 ## Fonts and Font Sizes ########################################################
@@ -85,8 +85,8 @@ define gui.title_text_size = 75
 ## Main and Game Menus #########################################################
 
 ## The images used for the main and game menus.
-define gui.main_menu_background = "images/chapter1/bg main_menu.jpg"
-define gui.game_menu_background = "gui/game_menu.png"
+define gui.main_menu_background = "images/chapter1/bg_main_menu_frutiger_aero.png"
+define gui.game_menu_background = "images/chapter1/bg_hallway_frutiger_aero.png"
 
 
 ## Dialogue ####################################################################
@@ -209,9 +209,9 @@ define gui.choice_button_borders = Borders(50, 8, 50, 8)
 define gui.choice_button_text_font = "fonts/Lato-Bold.ttf"
 define gui.choice_button_text_size = 38
 define gui.choice_button_text_xalign = 0.5
-define gui.choice_button_text_idle_color = "#f5f7fb"
-define gui.choice_button_text_hover_color = "#ffffff"
-define gui.choice_button_text_insensitive_color = "#444444"
+define gui.choice_button_text_idle_color = "#064A67"
+define gui.choice_button_text_hover_color = "#006F89"
+define gui.choice_button_text_insensitive_color = "#5A8190"
 
 
 ## File Slot Buttons ###########################################################

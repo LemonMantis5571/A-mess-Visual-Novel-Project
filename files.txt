@@ -29,6 +29,7 @@ audio\bgm_class.mp3
 audio\bgm_intromusic.mp3
 audio\bgm_unimusic.mp3
 audio\bgm_walking.mp3
+audio\chapter1_home.mp3
 audio\blezz1.mp3
 audio\blezz2.mp3
 audio\blezz3.mp3
